@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screen Hz & FPS Monitor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+            background: #f0f0f0;
+        }
+        .monitor {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .value {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #2c3e50;
+        }
+        .label {
+            font-size: 1.2em;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="monitor">
+        <h1>Screen Performance Monitor</h1>
+        
+        <div class="label">Screen Refresh Rate (Hz):</div>
+        <div id="hzValue" class="value">--</div>
+        
+        <div class="label">Browser FPS (Estimated):</div>
+        <div id="fpsValue" class="value">--</div>
+    </div>
+
+    <script>
+        // Detect Screen Refresh Rate (Hz)
+        function detectHz(callback) {
+            let startTime = 0;
+            let count = 0;
+            const sampleSize = 10; // Number of frames to average
+            
+            function checkFrame(timestamp) {
+                if (startTime === 0) {
+                    startTime = timestamp;
+                }
+                
+                count++;
+                
+                if (count < sampleSize) {
+                    requestAnimationFrame(checkFrame);
+                } else {
+                    const elapsed = timestamp - startTime;
+                    const hz = (count / elapsed) * 1000;
+                    callback(hz);
+                }
+            }
+            
+            requestAnimationFrame(checkFrame);
+        }
+
+        // Monitor FPS (Frames Per Second)
+        function monitorFPS() {
+            let lastTime = performance.now();
+            let frameCount = 0;
+            let fps = 0;
+            
+            function updateFPS() {
+                frameCount++;
+                const now = performance.now();
+                const delta = now - lastTime;
+                
+                if (delta >= 1000) { // Update every 1 second
+                    fps = Math.round((frameCount * 1000) / delta);
+                    document.getElementById('fpsValue').textContent = fps;
+                    frameCount = 0;
+                    lastTime = now;
+                }
+                
+                requestAnimationFrame(updateFPS);
+            }
+            
+            requestAnimationFrame(updateFPS);
+        }
+
+        // Run both monitors
+        detectHz((hz) => {
+            document.getElementById('hzValue').textContent = hz.toFixed(1);
+        });
+        
+        monitorFPS();
+    </script>
+</body>
+</html>
